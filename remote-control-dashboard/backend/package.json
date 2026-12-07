@@ -1,0 +1,13 @@
+{
+  "name": "backend",
+  "scripts": {
+    "dev": "bun run --hot src/index.ts"
+  },
+  "dependencies": {
+    "hono": "^4.13.16",
+    "mysql2": "^3.24.4"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}

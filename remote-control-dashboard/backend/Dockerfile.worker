@@ -1,0 +1,37 @@
+FROM python:3.12-slim
+
+# Update Debian security packages
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install application dependencies, then remove pip from runtime
+RUN python -m pip install --no-cache-dir --upgrade pip==26.2.2 \
+    && python -m pip install --no-cache-dir \
+        PyMySQL==1.2.3 \
+        python-dotenv==1.2.4 \
+    && rm -rf \
+        /usr/local/lib/python3.12/site-packages/pip \
+        /usr/local/lib/python3.12/site-packages/pip-*.dist-info \
+        /usr/local/bin/pip \
+        /usr/local/bin/pip3 \
+        /usr/local/bin/pip3.12
+
+# Create a non-root worker user
+RUN groupadd --system app \
+    && useradd --system --gid app --home-dir /app app
+
+# Copy worker files with non-root ownership
+COPY --chown=app:app command_queue_worker.py ./
+COPY --chown=app:app command_ack_worker.py ./
+COPY --chown=app:app rtc_cleanup_worker.py ./
+
+ENV PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1
+
+# Run workers without root privileges
+USER app
+
+CMD ["python", "command_queue_worker.py"]

@@ -1,0 +1,6 @@
+{
+  "name": "Datalogger Network",
+  "description": "A comprehensive dashboard for managing network loggers, meters, and device controls with historical activity tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

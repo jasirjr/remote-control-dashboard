@@ -1,0 +1,47 @@
+x-worker-common: &worker-common
+  image: remote-control-workers:latest
+  network_mode: host
+  env_file:
+    - ./backend/.env
+  restart: unless-stopped
+
+services:
+  backend:
+    image: remote-control-backend
+    build: ./backend
+    network_mode: host
+    env_file:
+      - ./backend/.env
+    restart: unless-stopped
+
+  frontend:
+    image: remote-control-frontend
+    build: ./frontend
+    ports:
+      - "8081:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  queue-worker:
+    <<: *worker-common
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+    command: ["python", "command_queue_worker.py"]
+    environment:
+      DRY_RUN: "0"
+
+  acknowledgement-worker:
+    <<: *worker-common
+    command: ["python", "command_ack_worker.py"]
+    environment:
+      DRY_RUN: "0"
+
+  rtc-cleanup-worker:
+    <<: *worker-common
+    command: ["python", "rtc_cleanup_worker.py"]
+    environment:
+      RTC_CLEANUP_DRY_RUN: "0"

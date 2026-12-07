@@ -1,0 +1,10 @@
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      network: host
+    container_name: dashboard
+    ports:
+      - "8081:80"
+    restart: unless-stopped
